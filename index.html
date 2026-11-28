@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEET Study &amp; 1-4-7 Revision Tracker</title>
+  <meta name="description" content="Distraction-free NEET UG study hours tracker, complete NMC syllabus checklist, and automatic 1-4-7 spaced repetition revision scheduler." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">1·4·7</div>
+        <div>
+          <h1 class="brand-title">NEET Study &amp; Revision Tracker</h1>
+          <p class="brand-subtitle" id="todayDateLabel">Loading date...</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="view-switcher" aria-label="Primary Views">
+          <button type="button" class="nav-pill active" data-view="dashboard" aria-pressed="true">
+            Dashboard
+          </button>
+          <button type="button" class="nav-pill" data-view="calendar" aria-pressed="false">
+            Calendar &amp; Log
+          </button>
+        </nav>
+
+        <div class="utility-actions">
+          <button type="button" class="icon-btn" id="exportBtn" title="Export Backup (.json)">
+            <span class="btn-icon" aria-hidden="true">↓</span>
+            <span class="btn-label">Export</span>
+          </button>
+          <button type="button" class="icon-btn" id="importBtn" title="Import Backup (.json)">
+            <span class="btn-icon" aria-hidden="true">↑</span>
+            <span class="btn-label">Import</span>
+          </button>
+          <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+          <button type="button" class="icon-btn theme-btn" id="themeToggleBtn" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
+            <span id="themeIcon" aria-hidden="true">☀</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Subject-wise & Overall Syllabus Progress Strip -->
+    <section class="progress-strip" aria-label="NEET Syllabus Progress">
+      <div class="progress-card overall-card">
+        <div class="progress-card-top">
+          <span class="progress-label">Overall NEET Syllabus</span>
+          <span class="progress-stat" id="overallProgressText">0 / 0 (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill fill-overall" id="overallProgressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-card-top">
+          <span class="progress-label"><span class="dot dot-bio"></span>Biology</span>
+          <span class="progress-stat" id="bioProgressText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill fill-bio" id="bioProgressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-card-top">
+          <span class="progress-label"><span class="dot dot-chem"></span>Chemistry</span>
+          <span class="progress-stat" id="chemProgressText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill fill-chem" id="chemProgressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-card-top">
+          <span class="progress-label"><span class="dot dot-phy"></span>Physics</span>
+          <span class="progress-stat" id="phyProgressText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill fill-phy" id="phyProgressBar" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Panel Tabs (Visible on <= 960px in Dashboard view) -->
+    <div class="mobile-panel-tabs" id="mobilePanelTabs" role="tablist" aria-label="Dashboard Panels">
+      <button type="button" class="mobile-tab active" data-panel="target" role="tab" aria-selected="true">
+        Today's Target
+      </button>
+      <button type="button" class="mobile-tab" data-panel="revision" role="tab" aria-selected="false">
+        Today's Revision <span class="tab-badge" id="mobileRevisionBadge">0</span>
+      </button>
+    </div>
+
+    <!-- MAIN VIEW 1: DASHBOARD -->
+    <main class="dashboard-view" id="dashboardView">
+      <div class="dashboard-grid">
+        <!-- LEFT PANEL: TODAY'S TARGET -->
+        <section class="panel panel-target active-mobile" id="panelTarget" aria-labelledby="targetHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="targetHeading" class="panel-title">Today's Target</h2>
+              <p class="panel-desc">Log your study hours and check off chapters studied today (Day 1).</p>
+            </div>
+            <div class="streak-pill" id="streakPill" title="Consecutive days with 9+ hours studied">
+              <span class="streak-flame" aria-hidden="true">🔥</span>
+              <span id="streakCount">0</span>
+              <span class="streak-unit">day streak</span>
+            </div>
+          </div>
+
+          <!-- Daily Study Hours Tracker -->
+          <div class="card hours-card">
+            <div class="hours-header">
+              <div>
+                <h3 class="card-title">Daily Study Hours</h3>
+                <p class="card-meta" id="todayHoursSummary">Not logged yet today</p>
+              </div>
+              <div class="goal-badge" id="goalBadge" hidden>
+                ✓ 9h+ Goal Hit
+              </div>
+            </div>
+
+            <div class="hours-quick-grid" id="hoursQuickGrid" role="group" aria-label="Quick select study hours">
+              <button type="button" class="hour-chip" data-hours="6">6h</button>
+              <button type="button" class="hour-chip" data-hours="8">8h</button>
+              <button type="button" class="hour-chip" data-hours="9">9h</button>
+              <button type="button" class="hour-chip" data-hours="10">10h</button>
+              <button type="button" class="hour-chip" data-hours="11">11h</button>
+              <button type="button" class="hour-chip" data-hours="12">12h</button>
+              <button type="button" class="hour-chip" data-hours="13">12h+</button>
+            </div>
+
+            <div class="custom-hours-row">
+              <label for="customHoursInput" class="custom-label">Custom hours:</label>
+              <div class="custom-input-group">
+                <input
+                  type="number"
+                  id="customHoursInput"
+                  min="0"
+                  max="24"
+                  step="0.5"
+                  placeholder="e.g. 9.5"
+                  inputmode="decimal"
+                />
+                <button type="button" class="btn-secondary" id="saveCustomHoursBtn">Save</button>
+                <button type="button" class="btn-ghost" id="clearHoursBtn" title="Clear today's hours">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- NEET Syllabus Topic Selector -->
+          <div class="card syllabus-card">
+            <div class="syllabus-toolbar">
+              <div class="syllabus-title-row">
+                <h3 class="card-title">NMC NEET UG Syllabus</h3>
+                <span class="studied-today-chip" id="studiedTodayCount">0 studied today</span>
+              </div>
+
+              <div class="search-wrap">
+                <input
+                  type="search"
+                  id="syllabusSearchInput"
+                  placeholder="Search chapter, topic, or class (e.g. Genetics, Optics, 12)..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="filter-row" id="syllabusFilterRow" role="group" aria-label="Filter syllabus">
+                <button type="button" class="filter-pill active" data-filter="all">All</button>
+                <button type="button" class="filter-pill" data-filter="biology">Biology</button>
+                <button type="button" class="filter-pill" data-filter="chemistry">Chemistry</button>
+                <button type="button" class="filter-pill" data-filter="physics">Physics</button>
+                <button type="button" class="filter-pill" data-filter="unstudied">Unstudied</button>
+                <button type="button" class="filter-pill" data-filter="today">Studied Today</button>
+              </div>
+            </div>
+
+            <div class="syllabus-accordion" id="syllabusAccordion">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: TODAY'S REVISION (1:4:7) -->
+        <section class="panel panel-revision" id="panelRevision" aria-labelledby="revisionHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="revisionHeading" class="panel-title">Today's Revision (1:4:7)</h2>
+              <p class="panel-desc">Day 1 studied → Day 4 (+3d) → Day 7 (+6d) automatic spaced repetition.</p>
+            </div>
+            <div class="rev-counter-pill" id="todayRevSummary">0 due</div>
+          </div>
+
+          <!-- Pending / Overdue Revisions -->
+          <div class="card overdue-card" id="overdueCard" hidden>
+            <div class="section-head">
+              <div class="section-head-left">
+                <span class="status-badge badge-overdue">Pending / Overdue</span>
+                <span class="section-count" id="overdueCount">0</span>
+              </div>
+              <span class="section-hint">Stays here until checked off</span>
+            </div>
+            <ul class="revision-list" id="overdueList"></ul>
+          </div>
+
+          <!-- Due Today Revisions -->
+          <div class="card due-today-card">
+            <div class="section-head">
+              <div class="section-head-left">
+                <h3 class="card-title">Scheduled for Today</h3>
+                <span class="section-count" id="dueTodayCount">0</span>
+              </div>
+              <span class="section-hint" id="completedTodayHint"></span>
+            </div>
+            <ul class="revision-list" id="dueTodayList"></ul>
+            <div class="empty-state" id="dueTodayEmpty" hidden>
+              <p class="empty-title">No revisions due today</p>
+              <p class="empty-sub">Tick chapters in <strong>Today's Target</strong> to automatically schedule their 4th-day and 7th-day revisions.</p>
+            </div>
+          </div>
+
+          <!-- Studied Today (Day 1) Log -->
+          <div class="card day1-card">
+            <div class="section-head">
+              <div class="section-head-left">
+                <h3 class="card-title">Studied Today (Day 1)</h3>
+                <span class="section-count" id="day1Count">0</span>
+              </div>
+              <span class="section-hint">Auto-scheduled for +3d &amp; +6d</span>
+            </div>
+            <ul class="day1-list" id="day1List"></ul>
+            <div class="empty-state compact" id="day1Empty" hidden>
+              <p class="empty-sub">Chapters you tick today will appear here with their Day 4 and Day 7 revision dates.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- MAIN VIEW 2: CALENDAR & HISTORY LOG -->
+    <section class="calendar-view" id="calendarView" hidden aria-labelledby="calendarHeading">
+      <div class="calendar-layout">
+        <!-- Monthly Calendar Card -->
+        <div class="card calendar-card">
+          <div class="calendar-header">
+            <div>
+              <h2 id="calendarHeading" class="panel-title">Study Calendar &amp; Upcoming Revisions</h2>
+              <p class="panel-desc">Click any date to inspect study hours, Day 1 topics, and scheduled revisions.</p>
+            </div>
+            <div class="cal-nav">
+              <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="Previous month">‹</button>
+              <span class="cal-month-label" id="calMonthLabel">Month Year</span>
+              <button type="button" class="icon-btn" id="nextMonthBtn" aria-label="Next month">›</button>
+              <button type="button" class="btn-secondary" id="calTodayBtn">Today</button>
+            </div>
+          </div>
+
+          <div class="calendar-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-low"></span>&lt; 9 hrs</span>
+            <span class="legend-item"><span class="legend-swatch swatch-mid"></span>9–11 hrs</span>
+            <span class="legend-item"><span class="legend-swatch swatch-high"></span>12+ hrs</span>
+            <span class="legend-item"><span class="legend-dot"></span>Revisions scheduled</span>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <!-- Right Column: Selected Day Details + Recent Log -->
+        <div class="calendar-side">
+          <div class="card day-detail-card" id="dayDetailCard">
+            <div class="section-head">
+              <h3 class="card-title" id="selectedDayTitle">Select a date</h3>
+              <span class="hours-pill" id="selectedDayHours">0h</span>
+            </div>
+            <div id="selectedDayBody" class="day-detail-body"></div>
+          </div>
+
+          <div class="card history-card">
+            <div class="section-head">
+              <h3 class="card-title">Recent Study History</h3>
+              <span class="section-hint" id="historyDaysCount">0 days logged</span>
+            </div>
+            <ul class="history-list" id="historyList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="syllabus.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
